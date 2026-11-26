@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator ofert – wersja demonstracyjna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--bg:#f4f3ef;--card:#fff;--ink:#1d2433;--ink2:#4b5263;--muted:#6b7180;--line:#e4e2dc;--line2:#efede8;--side:#16202a;--acc:#0d6b5e;--accw:#e3f1ee;--amb:#8a5300;--ambw:#fff4dd;--red:#b3261e;--redw:#fdeceb}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num,td.num,th.num{font-variant-numeric:tabular-nums}
+.app{display:flex;min-height:100%}
+aside{width:224px;flex-shrink:0;background:var(--side);color:#c9d1dc;display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid #26323e;margin-bottom:14px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.brand b{display:block;color:#fff;font-size:14px}.brand span{font-size:12px;color:#8996a6}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#c9d1dc;font:inherit;font-size:14px;padding:10px;border-radius:8px;cursor:pointer;text-align:left;min-height:42px}
+nav button svg{width:18px;height:18px;flex-shrink:0;opacity:.8}
+nav button:hover{background:#1f2b37}nav button.on{background:#243341;color:#fff}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #26323e;font-size:12px;color:#8996a6}
+.side-foot b{color:#c9d1dc;font-weight:500;display:block}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 28px;border-bottom:1px solid var(--line);background:#faf9f6}
+.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.chip.draft{background:#f1f0ec}.chip.ok{background:var(--accw);color:var(--acc);border-color:#c6e2dc}
+.demo{font-size:12px;color:var(--amb);background:var(--ambw);border:1px solid #f1dcae;border-radius:99px;padding:4px 10px;cursor:help}
+.content{padding:24px 28px 40px;max-width:1280px;width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.card-h h2{margin:0;font-size:14px;font-weight:600}
+.card-b{padding:16px 18px}
+.sub{font-size:12.5px;color:var(--muted)}
+textarea,input[type=number],input[type=search]{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{width:100%;min-height:300px;padding:12px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.samples{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.samples button{background:none;border:0;padding:0;font:inherit;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;border:1px solid transparent}
+.btn.p{background:var(--acc);color:#fff}.btn.p:hover{background:#0a5a4f}.btn.p:disabled{opacity:.7;cursor:wait}
+.btn.s{background:#fff;border-color:var(--line);color:var(--ink)}.btn.s:hover{background:#f7f6f2}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.empty svg{width:40px;height:40px;color:#b9b6ad;margin-bottom:8px}
+.client{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+@media (max-width:600px){.client{grid-template-columns:1fr}}
+.field span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.field b{font-weight:600;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);background:#faf9f6}
+td{padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}
+td.num,th.num{text-align:right;white-space:nowrap}
+td input[type=number]{width:62px;padding:5px 7px;text-align:right}
+tr.low td{background:#fff8f7}tr.low input{border-color:#f0b8b2;color:var(--red)}
+.pname{font-weight:500}.punit{color:var(--muted);font-size:12.5px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;padding:16px 18px;align-items:start}
+@media (max-width:700px){.sum{grid-template-columns:1fr}}
+.flags{display:flex;flex-direction:column;gap:8px}
+.flag{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45}
+.flag svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.flag.a{background:var(--ambw);color:#6b4200}.flag.r{background:var(--redw);color:var(--red)}.flag.g{background:var(--accw);color:var(--acc)}
+.totals div{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px;color:var(--ink2)}
+.totals div b{color:var(--ink);font-weight:600}
+.totals .big{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:16px;color:var(--ink)}
+.totals .big b{font-size:18px}
+.mbar{height:6px;border-radius:99px;background:#ecebe6;margin:8px 0 2px;position:relative;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--acc)}
+.mbar.bad i{background:var(--red)}
+.mmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.doc{margin:18px;border:1px solid var(--line);border-radius:6px;padding:28px 32px;background:#fff;font-size:13.5px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.doc-h{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+.doc-h h3{margin:0;font-size:18px}.doc-h .right{text-align:right}.doc th:last-child,.doc td:last-child{padding-right:0}
+.doc table th{background:none;padding-left:0}.doc td{padding-left:0}
+.doc .tot{display:flex;justify-content:flex-end;margin-top:12px}.doc .tot table{width:auto;min-width:260px}
+.doc .tot td{border:0;padding:3px 0}.doc .tot tr:last-child td{font-weight:700;border-top:1px solid var(--ink);padding-top:8px}
+.doc p{margin:10px 0}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media (max-width:800px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi span{font-size:12px;color:var(--muted)}.kpi b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.fade{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:820px){.app{flex-direction:column}aside{width:auto;flex-direction:row;align-items:center;gap:8px;padding:10px 12px;overflow-x:auto}.brand{border:0;padding:0 8px 0 0;margin:0}.brand span{display:none}nav{flex-direction:row}.side-foot{display:none}.top,.content{padding-left:16px;padding-right:16px}.doc{margin:12px;padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">KO</div><div><b>Kalkulator ofert</b><span>Dział handlowy</span></div></div>
+  <nav aria-label="Menu">
+    <button class="on" data-tab="oferta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Nowa oferta</button>
+    <button data-tab="cennik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Cennik i marże</button>
+    <button data-tab="raport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Raport</button>
+  </nav>
+  <div class="side-foot"><b>Wersja demonstracyjna</b>Przykładowy cennik firmy produkującej wyroby stalowe</div>
+</aside>
+
+<div class="main">
+<!-- ===== NOWA OFERTA ===== -->
+<section id="v-oferta">
+  <div class="top">
+    <div class="crumb">Oferty / <b id="ofNo">Nowa oferta</b></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="demo" title="W tej wersji zapytanie odczytuje uproszczony mechanizm na przykładowym cenniku. W wersji docelowej robi to model językowy na danych firmy, także z maili i załączników.">Demo – jak to działa?</span>
+      <span class="chip draft" id="status">Szkic</span>
+    </div>
+  </div>
+  <div class="content">
+    <div class="grid">
+      <div class="card">
+        <div class="card-h"><h2>Zapytanie klienta</h2><span class="sub">wklej treść maila</span></div>
+        <div class="card-b">
+          <textarea id="q" aria-label="Treść zapytania klienta" placeholder="Dzień dobry, prosimy o wycenę…"></textarea>
+          <div class="samples">Wczytaj przykład: <button data-ex="0">balustrady i schody</button><button data-ex="1">ogrodzenie z bramą</button><button data-ex="2">wiata stalowa</button></div>
+          <div class="actions">
+            <button class="btn p" id="go">Przygotuj kalkulację</button>
+            <button class="btn s" id="clr">Wyczyść</button>
+            <span class="sub" id="timer"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="calcCard">
+        <div class="card-h"><h2>Kalkulacja</h2><label class="sub" for="gm" style="display:flex;align-items:center;gap:8px">Marża dla wszystkich <input id="gm" type="number" min="0" max="80" step="1" style="width:64px;padding:5px 7px;text-align:right" disabled> %</label></div>
+        <div id="calcEmpty" class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><div id="calcMsg">Wklej zapytanie albo wczytaj przykład, a kalkulacja pojawi się tutaj.</div></div>
+        <div id="calc" hidden>
+          <div class="client">
+            <div class="field"><span>Klient</span><b id="cName"></b></div>
+            <div class="field"><span>Firma</span><b id="cComp"></b></div>
+            <div class="field"><span>Termin realizacji</span><b id="cDays" class="num"></b></div>
+          </div>
+          <div style="overflow-x:auto"><table>
+            <thead><tr><th>Pozycja</th><th class="num">Ilość</th><th class="num">Koszt jedn.</th><th class="num">Marża %</th><th class="num">Cena jedn.</th><th class="num">Wartość</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+          <div class="sum">
+            <div class="flags" id="flags"></div>
+            <div>
+              <div class="totals">
+                <div><span>Koszt własny</span><b class="num" id="tCost"></b></div>
+                <div><span>Marża</span><b class="num" id="tMar"></b></div>
+                <div class="big"><span>Razem netto</span><b class="num" id="tNet"></b></div>
+              </div>
+              <div class="mbar" id="mbar"><i id="mfill"></i></div>
+              <div class="mmeta"><span id="mPct"></span><span id="mMin"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fade" id="docCard" style="margin-top:20px" hidden>
+      <div class="card-h"><h2>Podgląd oferty</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" id="copy">Kopiuj treść maila</button><button class="btn p" id="approve">Zatwierdź ofertę</button></div>
+      </div>
+      <div class="doc" id="doc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CENNIK ===== -->
+<section id="v-cennik" hidden>
+  <div class="top"><div class="crumb">Ustawienia / <b>Cennik i marże</b></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-h"><h2>Cennik produktów</h2><label class="sub" for="minM" style="display:flex;align-items:center;gap:8px">Minimalna marża <input id="minM" type="number" min="0" max="80" style="width:64px;padding:5px 7px;text-align:right"> %</label></div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Produkt</th><th>Jedn.</th><th class="num">Koszt jedn. (zł)</th><th class="num">Marża domyślna %</th><th class="num">Dni produkcji</th></tr></thead>
+        <tbody id="prows"></tbody>
+      </table></div>
+      <div class="card-b sub">Zmiany działają od razu dla nowych kalkulacji. Cennik może być pobierany z pliku Excel lub systemu ERP.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RAPORT ===== -->
+<section id="v-raport" hidden>
+  <div class="top"><div class="crumb">Analizy / <b>Raport ofert</b></div><button class="btn s" id="rclear">Wyczyść dane</button></div>
+  <div class="content">
+    <div class="k4" id="rk"></div>
+    <div class="card"><div style="overflow-x:auto"><table>
+      <thead><tr><th>Nr oferty</th><th>Data</th><th>Klient</th><th class="num">Wartość netto</th><th class="num">Marża</th><th class="num">Czas przygotowania</th></tr></thead>
+      <tbody id="rrows"></tbody></table></div></div>
+  </div>
+</section>
+</div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div id="mailBox" hidden style="position:fixed;inset:0;background:rgba(17,24,39,.45);display:grid;place-items:center;padding:16px;z-index:10">
+  <div class="card" style="width:min(640px,100%);">
+    <div class="card-h"><h2>Treść maila</h2><button class="btn s" id="mailClose">Zamknij</button></div>
+    <div class="card-b"><p class="sub" style="margin:0 0 8px">Tekst jest zaznaczony. Naciśnij Ctrl+C (na Macu Cmd+C), aby go skopiować.</p><textarea id="mailText" style="min-height:320px" aria-label="Treść maila do skopiowania"></textarea></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const PL=n=>n.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEFAULT=[
+ {id:"balustrada",name:"Balustrada stalowa malowana proszkowo",unit:"mb",cost:420,m:32,days:10,kw:["balustrad"]},
+ {id:"schody",name:"Schody zewnętrzne stalowe",unit:"szt",cost:4200,m:30,days:15,kw:["schod"]},
+ {id:"brama",name:"Brama przesuwna z napędem",unit:"szt",cost:5200,m:28,days:14,kw:["bram"]},
+ {id:"furtka",name:"Furtka stalowa",unit:"szt",cost:1150,m:30,days:7,kw:["furtk"]},
+ {id:"ogrodzenie",name:"Ogrodzenie panelowe z podmurówką",unit:"mb",cost:165,m:30,days:7,kw:["ogrodzeni","panel"]},
+ {id:"konstrukcja",name:"Konstrukcja stalowa (wiata, zadaszenie)",unit:"kg",cost:9.8,m:30,days:12,kw:["wiat","konstrukcj","zadaszeni"]},
+ {id:"cynk",name:"Cynkowanie ogniowe",unit:"kg",cost:2.6,m:20,days:5,kw:["cynkow"]},
+ {id:"montaz",name:"Montaż na miejscu",unit:"h",cost:70,m:35,days:0,kw:["montaż","montaz","zamontow"]},
+ {id:"transport",name:"Transport",unit:"kurs",cost:190,m:20,days:0,kw:["transport","dowóz","dostaw"]}
+];
+let price=store.get("ao-cennik",DEFAULT);let minM=store.get("ao-min",15);
+const EX=[
+`Dzień dobry,
+prosimy o wycenę dla budynku przy ul. Lipowej w Słupsku:
+- balustrada na balkony, łącznie ok. 36 mb, malowana na grafit,
+- schody zewnętrzne stalowe na tył budynku – 2 szt,
+- montaż na miejscu (szacujemy ok. 24 h pracy) oraz transport.
+Zależy nam na terminie przed końcem stycznia.
+
+Pozdrawiam
+Marek Wiśniewski
+Wiśniewski Development sp. z o.o.`,
+`Witam,
+potrzebuję ogrodzenia działki: 64 mb ogrodzenia panelowego, brama przesuwna 1 szt i furtka 1 szt.
+Proszę też o transport i montaż – ok. 16 godzin.
+Jaki jest najszybszy termin?
+
+Anna Kowalska`,
+`Dzień dobry,
+interesuje nas wiata stalowa na parking dla 6 aut. Według projektu konstrukcja waży ok. 1850 kg, całość do cynkowania ogniowego (1850 kg).
+Prosimy o ofertę z transportem (2 kursy) i montażem (ok. 40 h).
+
+Z poważaniem
+Tomasz Nowicki
+Kierownik Zakupów, Agro-Bud sp. j.`
+];
+// ---------- odczyt zapytania ----------
+function parse(text){
+ const lines=text.split(/\n|;/).map(s=>s.trim()).filter(Boolean);
+ const found=[];const used=new Set();
+ for(const p of price){
+  for(const line of lines){
+   const low=line.toLowerCase();
+   if(!p.kw.some(k=>low.includes(k)))continue;
+   if(used.has(p.id))break;
+   let qty=null;
+   const unitRe=p.unit==="h"?/(\d+[.,]?\d*)\s*(h\b|godz)/i:p.unit==="kurs"?/(\d+)\s*kurs/i:p.unit==="mb"?/(\d+[.,]?\d*)\s*(mb|m\.b|metr)/i:p.unit==="kg"?/(\d+[.,]?\d*)\s*kg/i:/(\d+)\s*(szt|sztuk)/i;
+   const m=line.match(unitRe);if(m)qty=parseFloat(m[1].replace(",","."));
+   if(qty==null){if(p.unit==="szt"&&/\b1\b|jedn|\bjeden\b/i.test(line))qty=1;else if(p.unit==="kurs")qty=1;else if(p.unit==="szt")qty=1;}
+   if(qty==null)continue;
+   found.push({id:p.id,qty,m:p.m});used.add(p.id);break;
+  }
+ }
+ // dane klienta: ostatnie niepuste linie po pozdrowieniu
+ const all=text.split("\n").map(s=>s.trim()).filter(Boolean);
+ let client="Klient",company="";const gi=all.findIndex(l=>/pozdrawiam|poważaniem|powazaniem/i.test(l));
+ const tail=gi>=0?all.slice(gi+1):all.slice(-1);
+ if(tail.length){client=tail[0];company=tail.length>1?tail[tail.length-1]:"";}
+ const misses=[];if(/lakier|kolor|grafit|ral/i.test(text))misses.push("Klient podał kolor wykończenia: upewnij się, że cena malowania obejmuje ten kolor.");
+ if(/termin|szybk|przed końcem|pilne/i.test(text))misses.push("Klient pyta o termin: sprawdź obłożenie produkcji przed wysłaniem.");
+ return {items:found,client,company,misses};
+}
+
+// ---------- kalkulacja ----------
+let cur=null;
+const prod=id=>price.find(p=>p.id===id);
+const ICON={a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>'};
+function nextNo(){const n=store.get("ao-no",40)+1;return n;}
+function render(){
+ if(!cur)return;
+ const rows=$("rows");rows.innerHTML="";let cost=0,net=0,days=0;
+ cur.items.forEach(it=>{const p=prod(it.id);const up=p.cost*(1+it.m/100);cost+=p.cost*it.qty;net+=up*it.qty;days=Math.max(days,p.days);
+  const tr=document.createElement("tr");if(it.m<minM)tr.className="low";
+  tr.innerHTML='<td><div class="pname">'+esc(p.name)+'</div></td><td class="num">'+esc(it.qty.toLocaleString("pl-PL"))+' <span class="punit">'+esc(p.unit)+'</span></td><td class="num">'+PL(p.cost)+'</td><td class="num"></td><td class="num">'+PL(up)+'</td><td class="num"><b>'+PL(up*it.qty)+'</b></td>';
+  const inp=document.createElement("input");inp.type="number";inp.min=0;inp.max=80;inp.value=it.m;inp.setAttribute("aria-label","Marża: "+p.name);inp.oninput=()=>{it.m=parseFloat(inp.value)||0;render();};
+  tr.children[3].appendChild(inp);rows.appendChild(tr);});
+ const marP=net?((net-cost)/net*100):0;cur.net=net;cur.marP=marP;cur.days=days+5;
+ $("cName").textContent=cur.client;$("cComp").textContent=cur.company||"osoba prywatna";$("cDays").textContent="do "+cur.days+" dni rob.";
+ $("tCost").textContent=PL(cost);$("tMar").textContent=PL(net-cost);$("tNet").textContent=PL(net);
+ const low=cur.items.filter(it=>it.m<minM);
+ $("mfill").style.width=Math.min(100,marP/40*100)+"%";$("mbar").className="mbar"+(low.length?" bad":"");
+ $("mPct").textContent="Marża "+marP.toFixed(1).replace(".",",")+"%";$("mMin").textContent="minimum "+minM+"% na pozycji";
+ const f=$("flags");f.innerHTML="";
+ const add=(cls,txt)=>{const d=document.createElement("div");d.className="flag "+cls;d.innerHTML=ICON[cls==="g"?"g":"a"];const s=document.createElement("span");s.textContent=txt;d.appendChild(s);f.appendChild(d);};
+ if(low.length)add("r",low.length===1?"1 pozycja ma marżę poniżej "+minM+"%. Oferta wymaga akceptacji kierownika.":low.length+" pozycje mają marżę poniżej "+minM+"%. Oferta wymaga akceptacji kierownika.");
+ cur.misses.forEach(m=>add("a",m));
+ if(!low.length&&!cur.misses.length)add("g","Wszystkie pozycje mieszczą się w zasadach cenowych.");
+ renderDoc();
+}
+function mailText(){
+ const lines=cur.items.map((it,i)=>{const p=prod(it.id);const up=p.cost*(1+it.m/100);return (i+1)+". "+p.name+" – "+it.qty.toLocaleString("pl-PL")+" "+p.unit+" × "+PL(up)+" = "+PL(up*it.qty);});
+ return "Dzień dobry,\n\ndziękujemy za zapytanie. W załączeniu przesyłamy ofertę nr "+cur.no+":\n\n"+lines.join("\n")+"\n\nRazem netto: "+PL(cur.net)+" (do cen należy doliczyć VAT).\nTermin realizacji: do "+cur.days+" dni roboczych od akceptacji oferty.\nOferta jest ważna 14 dni.\n\nW razie pytań pozostajemy do dyspozycji.\n\nZ poważaniem\nDział Handlowy";
+}
+function renderDoc(){
+ const d=new Date(),ds=d.toLocaleDateString("pl-PL"),vd=new Date(d.getTime()+14*864e5).toLocaleDateString("pl-PL");
+ const vat=cur.net*0.23;
+ let rows=cur.items.map((it,i)=>{const p=prod(it.id);const up=p.cost*(1+it.m/100);return '<tr><td>'+(i+1)+'. '+esc(p.name)+'</td><td class="num">'+esc(it.qty.toLocaleString("pl-PL"))+' '+esc(p.unit)+'</td><td class="num">'+PL(up)+'</td><td class="num">'+PL(up*it.qty)+'</td></tr>';}).join("");
+ $("doc").innerHTML='<div class="doc-h"><div><h3>Oferta handlowa</h3><div class="sub">nr '+esc(cur.no)+'</div></div><div class="sub right">Data: '+ds+'<br>Ważna do: '+vd+'</div></div>'+
+ '<p><b>Dla:</b> '+esc(cur.client)+(cur.company?', '+esc(cur.company):'')+'</p>'+
+ '<table><thead><tr><th>Pozycja</th><th class="num">Ilość</th><th class="num">Cena jedn. netto</th><th class="num">Wartość netto</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+ '<div class="tot"><table><tr><td>Razem netto</td><td class="num">'+PL(cur.net)+'</td></tr><tr><td>VAT 23%</td><td class="num">'+PL(vat)+'</td></tr><tr><td>Razem brutto</td><td class="num">'+PL(cur.net+vat)+'</td></tr></table></div>'+
+ '<p><b>Termin realizacji:</b> do '+cur.days+' dni roboczych od akceptacji oferty.<br><b>Warunki płatności:</b> 30% zaliczki, reszta po odbiorze.</p>';
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function go(){
+ const text=$("q").value.trim();if(!text){toast("Wklej zapytanie albo wczytaj przykład.");return;}
+ const t0=performance.now();const b=$("go");b.disabled=true;b.innerHTML='<span class="spin"></span>Analizuję zapytanie…';
+ await sleep(900);
+ b.disabled=false;b.textContent="Przygotuj kalkulację";
+ cur=parse(text);
+ if(!cur.items.length){$("calc").hidden=true;$("calcEmpty").hidden=false;$("calcMsg").textContent="Nie rozpoznano pozycji z cennika. W wersji docelowej takie zapytanie odczytuje model językowy.";$("docCard").hidden=true;$("gm").disabled=true;return;}
+ cur.no="OF/"+new Date().getFullYear()+"/"+String(new Date().getMonth()+1).padStart(2,"0")+"/"+String(nextNo()).padStart(3,"0");
+ cur.sec=(performance.now()-t0)/1000;
+ $("ofNo").textContent=cur.no;$("status").className="chip draft";$("status").textContent="Szkic";
+ $("calcEmpty").hidden=true;$("calc").hidden=false;$("calc").classList.add("fade");$("docCard").hidden=false;$("gm").disabled=false;$("gm").value="";
+ $("timer").textContent="Gotowe w "+cur.sec.toFixed(1).replace(".",",")+" s";render();
+}
+$("go").onclick=go;
+$("clr").onclick=()=>{$("q").value="";cur=null;$("calc").hidden=true;$("calcEmpty").hidden=false;$("calcMsg").textContent="Wklej zapytanie albo wczytaj przykład, a kalkulacja pojawi się tutaj.";$("docCard").hidden=true;$("timer").textContent="";$("ofNo").textContent="Nowa oferta";$("gm").disabled=true;};
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{$("q").value=EX[+b.dataset.ex];go();});
+$("gm").oninput=()=>{const v=parseFloat($("gm").value);if(!cur||isNaN(v))return;cur.items.forEach(it=>it.m=v);render();};
+function legacyCopy(t){const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="-1000px";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}document.body.removeChild(ta);return ok;}
+function showMail(t){const box=$("mailBox");$("mailText").value=t;box.hidden=false;$("mailText").focus();$("mailText").select();}
+$("copy").onclick=async()=>{if(!cur)return;const t=mailText();let ok=false;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true;}}catch(e){ok=false;}
+ if(!ok)ok=legacyCopy(t);
+ if(ok)toast("Treść maila skopiowana do schowka.");else showMail(t);};
+$("mailClose").onclick=()=>{$("mailBox").hidden=true;};
+$("approve").onclick=()=>{if(!cur||cur.approved)return;cur.approved=true;store.set("ao-no",store.get("ao-no",40)+1);
+ const h=store.get("ao-hist",[]);h.unshift({no:cur.no,d:new Date().toLocaleDateString("pl-PL"),c:cur.client+(cur.company?", "+cur.company:""),v:cur.net,m:cur.marP,s:cur.sec});store.set("ao-hist",h.slice(0,50));
+ $("status").className="chip ok";$("status").textContent="Zatwierdzona";toast("Oferta "+cur.no+" zatwierdzona.");renderReport();};
+// ---------- cennik ----------
+function renderPrice(){const tb=$("prows");tb.innerHTML="";$("minM").value=minM;
+ price.forEach(p=>{const tr=document.createElement("tr");tr.innerHTML='<td class="pname">'+esc(p.name)+'</td><td class="punit">'+esc(p.unit)+'</td><td class="num"></td><td class="num"></td><td class="num"></td>';
+  [["cost",0.1],["m",1],["days",1]].forEach(([k,st],i)=>{const inp=document.createElement("input");inp.type="number";inp.step=st;inp.min=0;inp.value=p[k];inp.style.width="80px";inp.setAttribute("aria-label",k+": "+p.name);inp.oninput=()=>{p[k]=parseFloat(inp.value)||0;store.set("ao-cennik",price);render();};tr.children[2+i].appendChild(inp);});
+  tb.appendChild(tr);});}
+$("minM").oninput=()=>{minM=parseFloat($("minM").value)||0;store.set("ao-min",minM);render();};
+// ---------- raport ----------
+function renderReport(){const h=store.get("ao-hist",[]);const sum=h.reduce((a,x)=>a+x.v,0),avgM=h.length?h.reduce((a,x)=>a+x.m,0)/h.length:0,avgS=h.length?h.reduce((a,x)=>a+x.s,0)/h.length:0;
+ $("rk").innerHTML="";[["Zatwierdzone oferty",String(h.length)],["Wartość ofert netto",PL(sum)],["Średnia marża",avgM.toFixed(1).replace(".",",")+"%"],["Średni czas przygotowania",avgS.toFixed(1).replace(".",",")+" s"]].forEach(([l,v])=>{const d=document.createElement("div");d.className="kpi";d.innerHTML='<span>'+esc(l)+'</span><b class="num">'+esc(v)+'</b>';$("rk").appendChild(d);});
+ const tb=$("rrows");tb.innerHTML="";
+ if(!h.length){tb.innerHTML='<tr><td colspan="6" class="empty">Brak zatwierdzonych ofert. Przygotuj i zatwierdź pierwszą ofertę.</td></tr>';return;}
+ h.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML='<td class="num">'+esc(x.no||"–")+'</td><td>'+esc(x.d)+'</td><td>'+esc(x.c)+'</td><td class="num">'+PL(x.v)+'</td><td class="num">'+x.m.toFixed(1).replace(".",",")+'%</td><td class="num">'+x.s.toFixed(1).replace(".",",")+' s</td>';tb.appendChild(tr);});}
+$("rclear").onclick=()=>{store.set("ao-hist",[]);renderReport();};
+// ---------- menu ----------
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["oferta","cennik","raport"].forEach(t=>$("v-"+t).hidden=t!==b.dataset.tab);if(b.dataset.tab==="raport")renderReport();});
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600);}
+renderPrice();renderReport();
+})();
+</script>
+</body>
+</html>
